@@ -144,7 +144,64 @@ app.post('/api/customers', async (req, res) => {
 
 });
 
+// === ПОСТАВКИ ===
+app.post('/api/deliveries', async (req, res) => {
+    const { supplier_id, drug_id, quantity, purchase_price, selling_price, expiry_date } = req.body;
+    const client = await pool.connect();
 
+    try {
+        await client.query('BEGIN');
+
+        // Перевірка чи прийшли дані
+        if (!supplier_id || !drug_id) {
+            throw new Error("Постачальник або препарат не обрані");
+        }
+
+        // 1. Додаємо в таблицю поставок
+        await client.query(
+            `INSERT INTO deliveries (supplier_id, drug_id, delivery_date, quantity, purchase_price) 
+             VALUES ($1, $2, NOW(), $3, $4)`,
+            [supplier_id, drug_id, quantity, purchase_price]
+        );
+
+        // 2. Оновлюємо склад
+        const upsertStockQuery = `
+            INSERT INTO stock (drug_id, quantity, purchase_price, selling_price, expiry_date)
+            VALUES ($1, $2, $3, $4, $5)
+            ON CONFLICT (drug_id)
+                DO UPDATE SET
+                              quantity = stock.quantity + EXCLUDED.quantity,
+                              purchase_price = EXCLUDED.purchase_price,
+                              selling_price = EXCLUDED.selling_price,
+                              expiry_date = EXCLUDED.expiry_date;
+        `;
+
+        await client.query(upsertStockQuery, [drug_id, quantity, purchase_price, selling_price, expiry_date]);
+
+        await client.query('COMMIT');
+        res.json({ success: true });
+    } catch (e) {
+        await client.query('ROLLBACK');
+        console.error("ПОМИЛКА БАЗИ ДАНИХ:", e.message); // Це з'явиться в терміналі
+        res.status(500).send(e.message);
+    } finally {
+        client.release();
+    }
+});
+
+// Додавання нового препарату в загальний довідник (таблиця drugs)
+app.post('/api/drugs', async (req, res) => {
+    const { name, manufacturer, group_id } = req.body;
+    try {
+        const result = await pool.query(
+            'INSERT INTO drugs (name, manufacturer, group_id) VALUES ($1, $2, $3) RETURNING *',
+            [name, manufacturer, group_id || 1] // 1 - за замовчуванням (Анальгетики)
+        );
+        res.json(result.rows[0]);
+    } catch (e) {
+        res.status(500).json(e.message);
+    }
+});
 
 // === ПРОДАЖ ===
 

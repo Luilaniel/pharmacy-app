@@ -1,101 +1,73 @@
 <script setup>
-
 import { ref, onMounted } from 'vue';
-
 import axios from 'axios';
 
-
-
 // Імпорт компонентів
-
 import InventoryTable from './components/InventoryTable.vue';
-
 import PosSystem from './components/PosSystem.vue';
-
 import SupplierList from './components/SupplierList.vue';
-
-
+import DeliveryForm from './components/DeliveryForm.vue'; // 1. Виправлено імпорт
 
 const currentTab = ref('stock');
-
 const inventory = ref([]);
-
 const employees = ref([]);
-
 const suppliers = ref([]);
-
-const customers = ref([]); // Додаємо реактивну змінну для покупців
-
+const customers = ref([]);
+const drugs = ref([]);
 const loading = ref(true);
 
-
-
+// Отримання стану складу
 const fetchInventory = async () => {
-
   const res = await axios.get('http://localhost:3000/api/stock');
-
   inventory.value = res.data;
-
 };
 
-
-
+// Отримання довідників
 const fetchDirectories = async () => {
   try {
-    // Робимо запити окремо, щоб один збій не зупиняв інші
-    const empRes = await axios.get('http://localhost:3000/api/employees').catch(() => ({ data: [] }));
-    const supRes = await axios.get('http://localhost:3000/api/suppliers').catch(() => ({ data: [] }));
-    const custRes = await axios.get('http://localhost:3000/api/customers').catch(() => ({ data: [] }));
+    const [empRes, supRes, custRes, drugRes] = await Promise.all([
+      axios.get('http://localhost:3000/api/employees').catch(() => ({ data: [] })),
+      axios.get('http://localhost:3000/api/suppliers').catch(() => ({ data: [] })),
+      axios.get('http://localhost:3000/api/customers').catch(() => ({ data: [] })),
+      axios.get('http://localhost:3000/api/drugs').catch(() => ({ data: [] })) // 2. Додано сюди
+    ]);
 
     employees.value = empRes.data;
     suppliers.value = supRes.data;
     customers.value = custRes.data;
+    drugs.value = drugRes.data;
 
-    console.log("Дані завантажено:", {
-      emp: employees.value.length,
-      cust: customers.value.length
-    });
   } catch (err) {
     console.error("Критична помилка завантаження:", err);
   }
 };
 
-
-
+// Обробка завершення продажу
 const handleSale = async (saleData) => {
-
   try {
-
     await axios.post('http://localhost:3000/api/sales', saleData);
-
     alert("Продаж успішно завершено!");
-
-    await Promise.all([fetchInventory(), fetchDirectories()]); // Оновлюємо склад та бонуси клієнтів
-
+    // Оновлюємо все, щоб бачити нові залишки та бонуси
+    await Promise.all([fetchInventory(), fetchDirectories()]);
   } catch (err) {
-
     alert("Помилка продажу!");
-
   }
-
 };
 
-
+// Обробка завершення поставки
+const handleDeliveryUpdate = async () => {
+  // Після поставки важливо оновити склад, щоб змінилася кількість
+  await fetchInventory();
+  console.log("Склад оновлено після поставки");
+};
 
 onMounted(async () => {
-
   try {
-
     await Promise.all([fetchInventory(), fetchDirectories()]);
-
   } finally {
-
     loading.value = false;
-
   }
-
 });
-
 </script>
 
 
@@ -113,7 +85,7 @@ onMounted(async () => {
         <button @click="currentTab = 'stock'" :class="{ active: currentTab === 'stock' }">📦 Склад</button>
 
         <button @click="currentTab = 'sales'" :class="{ active: currentTab === 'sales' }">🛒 Каса</button>
-
+        <button @click="currentTab = 'delivery'" :class="{ active: currentTab === 'delivery' }">🚚 Поставка</button>
         <button @click="currentTab = 'suppliers'" :class="{ active: currentTab === 'suppliers' }">🚚 Постачальники</button>
 
       </nav>
@@ -144,7 +116,13 @@ onMounted(async () => {
 
       />
 
-
+      <DeliveryForm
+          v-if="currentTab === 'delivery'"
+          :suppliers="suppliers"
+          :drugs="drugs"
+          @refresh-data="fetchInventory"
+          @refresh-directories="fetchDirectories"
+      />
 
       <SupplierList v-if="currentTab === 'suppliers'" :suppliers="suppliers" />
 
