@@ -3,7 +3,7 @@
     <div class="section-header">
       <h2>🚚 Оприбуткування товару</h2>
       <button @click="showNewDrugForm = !showNewDrugForm" class="btn-secondary">
-        {{ showNewDrugForm ? '❌ Закрити' : '➕ Новий препарат у довідник' }}
+        {{ showNewDrugForm ? '❌ Скасувати' : '➕ Новий препарат у довідник' }}
       </button>
     </div>
 
@@ -122,7 +122,7 @@ const submitDelivery = async () => {
 }
 
 .section-header h2 {
-  color: #2c3e50;
+  color: #2c3e50; /* Темно-синій як у SupplierList */
   margin: 0;
 }
 
@@ -131,17 +131,18 @@ const submitDelivery = async () => {
   background: white;
   padding: 30px;
   border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Легка тінь як у списку */
   border: 1px solid #eee;
 }
 
 /* Форма швидкого додавання ліків */
 .quick-add-box {
-  background: #ebf5fb;
-  padding: 20px;
-  border-radius: 10px;
-  margin-bottom: 25px;
-  border: 1px dashed #3498db;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eee;
+  margin-bottom: 30px;
   animation: slideDown 0.3s ease-out;
 }
 
@@ -152,7 +153,7 @@ const submitDelivery = async () => {
 
 .quick-add-box h4 {
   margin: 0 0 15px 0;
-  color: #2980b9;
+  color: #2980b9; /* Насичений синій для акценту */
   font-size: 1.1rem;
 }
 
@@ -184,7 +185,7 @@ const submitDelivery = async () => {
 /* Стилі інпутів та селектів */
 .search-input {
   padding: 12px;
-  border: 1px solid #dcdfe6;
+  border: 1px solid #dcdfe6; /* Світло-сіра рамка */
   border-radius: 6px;
   font-size: 0.95rem;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -193,7 +194,7 @@ const submitDelivery = async () => {
 
 .search-input:focus {
   outline: none;
-  border-color: #3498db;
+  border-color: #3498db; /* Синій фокус */
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
 }
 
@@ -205,7 +206,7 @@ const submitDelivery = async () => {
 /* Кнопки */
 .btn-submit {
   width: 100%;
-  background: #2ecc71;
+  background: #2ecc71; /* Зелений колір як у SupplierList */
   color: white;
   border: none;
   padding: 15px;
@@ -218,7 +219,7 @@ const submitDelivery = async () => {
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: #27ae60;
+  background: #27ae60; /* Темніший зелений при наведенні */
 }
 
 .btn-submit:active:not(:disabled) {
@@ -226,12 +227,38 @@ const submitDelivery = async () => {
 }
 
 .btn-submit:disabled {
-  background: #bdc3c7;
+  background: #bdc3c7; /* Сірий для неактивного стану */
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: #34495e;
+  background: #3498db;
   color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #2c3e50;
+}
+
+.btn-save {
+  width: 200%;
+  background: #2ecc71;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-save:hover {
+  background: #27ae60;
 }
 </style>

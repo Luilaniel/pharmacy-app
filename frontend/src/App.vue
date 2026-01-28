@@ -1,12 +1,50 @@
+<template>
+  <div class="app-container">
+    <header>
+      <div class="logo">🏥 Pharmacy Management System</div>
+      <nav>
+        <button @click="currentTab = 'stock'" :class="{ active: currentTab === 'stock' }">📦 Склад</button>
+        <button @click="currentTab = 'sales'" :class="{ active: currentTab === 'sales' }">🛒 Каса</button>
+        <button @click="currentTab = 'delivery'" :class="{ active: currentTab === 'delivery' }">🚚 Поставка</button>
+        <button @click="currentTab = 'suppliers'" :class="{ active: currentTab === 'suppliers' }">🚚 Постачальники</button>
+      </nav>
+    </header>
+
+    <main v-if="!loading">
+      <InventoryTable v-if="currentTab === 'stock'" :inventory="inventory" />
+      <PosSystem
+          v-if="currentTab === 'sales'"
+          :inventory="inventory"
+          :employees="employees"
+          :customers="customers"
+          @sale-complete="handleSale"
+          @refresh-customers="fetchDirectories"
+      />
+      <DeliveryForm
+          v-if="currentTab === 'delivery'"
+          :suppliers="suppliers"
+          :drugs="drugs"
+          @refresh-data="fetchInventory"
+          @refresh-directories="fetchDirectories"
+      />
+      <SupplierList
+          v-if="currentTab === 'suppliers'"
+          :suppliers="suppliers"
+          @refresh-directories="fetchDirectories"
+      />
+    </main>
+    <div v-else class="status">Завантаження...</div>
+  </div>
+</template>
+
 <script setup>
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
 
-// Імпорт компонентів
 import InventoryTable from './components/InventoryTable.vue';
 import PosSystem from './components/PosSystem.vue';
 import SupplierList from './components/SupplierList.vue';
-import DeliveryForm from './components/DeliveryForm.vue'; // 1. Виправлено імпорт
+import DeliveryForm from './components/DeliveryForm.vue';
 
 const currentTab = ref('stock');
 const inventory = ref([]);
@@ -29,7 +67,7 @@ const fetchDirectories = async () => {
       axios.get('http://localhost:3000/api/employees').catch(() => ({ data: [] })),
       axios.get('http://localhost:3000/api/suppliers').catch(() => ({ data: [] })),
       axios.get('http://localhost:3000/api/customers').catch(() => ({ data: [] })),
-      axios.get('http://localhost:3000/api/drugs').catch(() => ({ data: [] })) // 2. Додано сюди
+      axios.get('http://localhost:3000/api/drugs').catch(() => ({ data: [] }))
     ]);
 
     employees.value = empRes.data;
@@ -54,13 +92,6 @@ const handleSale = async (saleData) => {
   }
 };
 
-// Обробка завершення поставки
-const handleDeliveryUpdate = async () => {
-  // Після поставки важливо оновити склад, щоб змінилася кількість
-  await fetchInventory();
-  console.log("Склад оновлено після поставки");
-};
-
 onMounted(async () => {
   try {
     await Promise.all([fetchInventory(), fetchDirectories()]);
@@ -70,83 +101,38 @@ onMounted(async () => {
 });
 </script>
 
-
-
-<template>
-
-  <div class="app-container">
-
-    <header>
-
-      <div class="logo">🏥 Pharmacy Management System</div>
-
-      <nav>
-
-        <button @click="currentTab = 'stock'" :class="{ active: currentTab === 'stock' }">📦 Склад</button>
-
-        <button @click="currentTab = 'sales'" :class="{ active: currentTab === 'sales' }">🛒 Каса</button>
-        <button @click="currentTab = 'delivery'" :class="{ active: currentTab === 'delivery' }">🚚 Поставка</button>
-        <button @click="currentTab = 'suppliers'" :class="{ active: currentTab === 'suppliers' }">🚚 Постачальники</button>
-
-      </nav>
-
-    </header>
-
-
-
-    <main v-if="!loading">
-
-      <InventoryTable v-if="currentTab === 'stock'" :inventory="inventory" />
-
-
-
-      <PosSystem
-
-          v-if="currentTab === 'sales'"
-
-          :inventory="inventory"
-
-          :employees="employees"
-
-          :customers="customers"
-
-          @sale-complete="handleSale"
-
-          @refresh-customers="fetchDirectories"
-
-      />
-
-      <DeliveryForm
-          v-if="currentTab === 'delivery'"
-          :suppliers="suppliers"
-          :drugs="drugs"
-          @refresh-data="fetchInventory"
-          @refresh-directories="fetchDirectories"
-      />
-
-      <SupplierList v-if="currentTab === 'suppliers'" :suppliers="suppliers" />
-
-    </main>
-
-    <div v-else class="status">Завантаження...</div>
-
-  </div>
-
-</template>
-
-
-
 <style>
+:root {
+  --main: #2ecc71;
+  --dark: #2c3e50;
+  --gray: #f4f7f6;
+}
 
-/* Стилізація */
+body {
+  margin: 0;
+  font-family: 'Segoe UI',
+  sans-serif;
+  background: var(--gray);
+}
 
-:root { --main: #2ecc71; --dark: #2c3e50; --gray: #f4f7f6; }
+header {
+  background: var(--dark);
+  color: white;
+  padding: 1rem 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--gray); }
-
-header { background: var(--dark); color: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; }
-
-nav button { background: none; border: 1px solid white; color: white; padding: 8px 15px; margin-left: 10px; cursor: pointer; border-radius: 4px; }
+nav button {
+  background: none;
+  border: 1px solid white;
+  color: white;
+  padding: 8px 15px;
+  margin-left: 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
 
 nav button.active { background: var(--main); border-color: var(--main); }
 

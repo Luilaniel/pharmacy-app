@@ -54,3 +54,4 @@ const filteredInventory = computed(() => {
   });
 });
 </script>
+

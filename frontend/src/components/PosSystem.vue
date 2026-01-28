@@ -20,7 +20,9 @@
               {{ c.full_name }} ({{ c.bonus_points }} б.)
             </option>
           </select>
-          <button @click="showAddForm = !showAddForm" class="btn-mini" title="Додати нового клієнта">+</button>
+          <button @click="showAddForm = !showAddForm" class="btn-mini" title="Додати нового клієнта">
+            {{ showAddForm ? '❌' : '➕' }}
+          </button>
         </div>
       </div>
 
@@ -142,7 +144,8 @@ const onSale = () => {
 <style scoped>
 .btn-mini { margin-left: 5px; padding: 5px 10px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; }
 .add-customer-box { margin-top: 15px; padding: 15px; border: 1px dashed #3498db; border-radius: 8px; display: flex; gap: 10px; align-items: center; }
-.btn-save { background: #27ae60; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+.btn-save { background: #2ecc71;; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+.btn-save:hover { background: #27ae60; }
 .bonus-preview { color: #8e44ad; font-weight: bold; font-size: 0.85rem; margin-top: 10px; text-align: right; }
 .qty-controls button { padding: 2px 8px; cursor: pointer; }
 </style>
